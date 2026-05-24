@@ -15,7 +15,7 @@ from aimux.project import init_project_context
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="AIMUX — A terminal-native AI multiplexer for developer workflows")
+    parser = argparse.ArgumentParser(description="AIMUX — Multi-Model AI Orchestrator for Developer Workflows")
     parser.add_argument("--version", action="version", version=f"aimux {_mono.__version__}")
     parser.add_argument("task", nargs="*", help="Optional task to route immediately (or 'init' to scaffold per-project context)")
     parser.add_argument("--dry-run", action="store_true", help="Prepare route and prompt without launching")

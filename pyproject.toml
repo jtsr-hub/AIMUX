@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aimux"
 version = "0.1.0a0"
-description = "Terminal-native AI multiplexer for developer workflows: routes tasks across Claude Code, OpenCode, and friends with per-project context, capability-based model selection, and approval-driven prompt refinement."
+description = "Multi-Model AI Orchestrator for Developer Workflows"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

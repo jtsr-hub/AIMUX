@@ -54,7 +54,7 @@ def _ascii_splash() -> str | None:
         def _pad(text: str) -> str:
             return " " * max(0, (cols - len(text)) // 2)
 
-        subtitle = "A terminal-native AI multiplexer for developer workflows"
+        subtitle = "Multi-Model AI Orchestrator for Developer Workflows"
         footer = "Type / for commands · Tab/→ to complete · ↑↓ to navigate · empty Enter to skip"
 
         sys.stdout.write("\n")
@@ -201,7 +201,7 @@ def show_splash() -> str | None:
         def compose(self) -> ComposeResult:
             with Vertical(id="content"):
                 yield Static(SPLASH_BANNER, id="banner")
-                yield Static("A terminal-native AI multiplexer for developer workflows", id="subtitle")
+                yield Static("Multi-Model AI Orchestrator for Developer Workflows", id="subtitle")
                 yield Static(SPLASH_HINTS, id="hints")
                 yield SlashInput(self, placeholder="What do you want to do?  (type / for commands)")
                 yield Static("", id="suggestions")
