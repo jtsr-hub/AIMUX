@@ -29,6 +29,7 @@ AIMUX is a terminal-native AI routing layer that classifies coding tasks, select
 - [Why AIMUX](#why-aimux)
 - [Features](#features)
 - [Quickstart](#quickstart)
+- [Setup Guide](#setup-guide)
 - [Usage](#usage)
 - [Architecture](#architecture)
 - [What It Saves](#what-it-saves)
@@ -86,6 +87,66 @@ aimux                                # interactive TUI
 aimux "review my latest changes"     # one-shot task
 aimux doctor                         # environment and config checks
 ```
+
+## Setup Guide
+
+AIMUX uses your existing upstream CLI logins. You authenticate Claude Code, OpenCode, OpenAI, DeepSeek, or other providers in those tools; AIMUX only launches them and reads their normal command output.
+
+### 1. Install AIMUX
+
+```bash
+git clone https://github.com/jtsr-hub/AIMUX.git
+cd AIMUX
+./install.sh
+```
+
+The installer creates a Python virtual environment, installs runtime dependencies, and links `aimux` onto your PATH when possible.
+
+### 2. Authenticate Upstream Tools
+
+Use whichever tools/providers you already rely on:
+
+```bash
+claude                         # starts Claude Code login/setup if needed
+opencode auth login            # opens OpenCode provider login flow
+opencode providers             # shows configured OpenCode providers
+```
+
+AIMUX does not read OAuth files, token files, API keys, or `.env` files. Your Claude/OpenAI OAuth and DeepSeek token remain managed by Claude Code/OpenCode or your shell environment.
+
+### 3. Bootstrap Local Configuration
+
+Run AIMUX once:
+
+```bash
+aimux doctor
+```
+
+On first run, AIMUX creates local state under `.aimux/`. Your personal `.aimux/config.yaml`, caches, sessions, runs, and contexts are gitignored.
+
+### 4. Discover And Select Models
+
+Inside AIMUX:
+
+```text
+/models refresh
+/models import-discovered
+/models picker
+/models doctor
+```
+
+Use `/models picker` to enable the models you want AIMUX to route to. Use `/routing cheap`, `/routing balanced`, or `/routing strong` to control how aggressively AIMUX optimizes cost vs quality.
+
+### 5. Verify Before Real Work
+
+```bash
+aimux --dry-run "review my latest changes"
+aimux "summarize this repository"
+```
+
+If routing looks wrong, inspect `.aimux/runs/<latest>/run.json` and `.aimux/runs/<latest>/routing_attempts.json`.
+
+Detailed setup documentation: [`docs/setup.md`](docs/setup.md).
 
 ## Usage
 
