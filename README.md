@@ -194,84 +194,112 @@ AIMUX is layered so routing, failure handling, execution, and local state stay s
 
 ```mermaid
 flowchart TB
-    User([Developer]):::user
+    Title[AIMUX Layered Architecture]:::title
+    Developer([Developer]):::actor
 
-    subgraph T1[1. Interface Tier]
-        CLI[CLI entrypoint]:::interface
-        TUI[Textual TUI]:::interface
-        Slash[Slash commands]:::interface
+    subgraph Boundary[AIMUX local orchestration boundary]
+        direction TB
+
+        subgraph L1[Interface Tier]
+            direction LR
+            CLI[CLI entrypoint]:::blue
+            TUI[Textual TUI]:::blue
+            Slash[Slash commands]:::blue
+        end
+
+        subgraph L2[Workflow Understanding Tier]
+            direction LR
+            Classifier[Workflow classifier]:::violet
+            Intent[Task type, risk, complexity]:::violet
+        end
+
+        subgraph L3[Local Context Retrieval Tier]
+            direction LR
+            Git[Git status and diff]:::green
+            Repo[Repository metadata]:::green
+            Memory[Project memory]:::green
+            History[Recent sessions]:::green
+        end
+
+        subgraph L4[Prompt Improvement Tier]
+            direction LR
+            Refiner[Prompt refinement]:::amber
+            Templates[Workflow templates]:::amber
+            Approval[Preview, edit, approve]:::amber
+        end
+
+        subgraph L5[Orchestration Tier]
+            direction LR
+            Single[Single run]:::pink
+            PlanExecute[Plan then execute]:::pink
+            Critic[Critic pass]:::pink
+            Consensus[Consensus]:::pink
+        end
+
+        subgraph L6[Routing And Safety Tier]
+            direction LR
+            Registry[Model registry]:::red
+            Scoring[Capability and cost scoring]:::red
+            Cooldowns[Cooldowns]:::red
+            FailureParser[Failure classifier]:::red
+        end
+
+        subgraph L7[Execution Adapter Tier]
+            direction LR
+            LaunchSpec[Launch spec builder]:::indigo
+            PTY[PTY launcher]:::indigo
+            Native[JSON stream launcher]:::indigo
+            OneShot[One-shot runner]:::indigo
+        end
+
+        subgraph L8[Upstream AI Tool Tier]
+            direction LR
+            Claude[Claude Code CLI]:::gray
+            OpenCode[OpenCode CLI]:::gray
+            Future[Future adapters]:::gray
+        end
+
+        subgraph L9[Local State Tier]
+            direction LR
+            Config[.aimux/config.yaml]:::lime
+            Runs[.aimux/runs]:::lime
+            Sessions[.aimux/sessions]:::lime
+            Cache[.aimux/cache]:::lime
+            ProjectContext[.aimux/contexts]:::lime
+        end
     end
 
-    subgraph T2[2. Workflow Understanding Tier]
-        Classifier[Workflow classifier]:::workflow
-        Intent[Task type, risk, complexity]:::workflow
-    end
+    Title --> Developer --> CLI
+    CLI --> Classifier --> Git --> Refiner --> Single --> Registry --> LaunchSpec --> Claude
+    TUI --> Intent --> Repo --> Templates --> PlanExecute --> Scoring --> PTY --> OpenCode
+    Slash --> Memory --> Approval --> Critic --> Cooldowns --> Native --> Future
+    History --> Consensus --> FailureParser --> OneShot
+    Config -. config .-> CLI
+    ProjectContext -. repository memory .-> Git
+    Sessions -. transcripts and telemetry .-> LaunchSpec
+    Cache -. model cache and cooldowns .-> Registry
 
-    subgraph T3[3. Local Context Retrieval Tier]
-        Git[Git status and diff context]:::rag
-        Repo[Repository metadata]:::rag
-        Memory[Per-project context.md]:::rag
-        History[Recent session memory]:::rag
-    end
-
-    subgraph T4[4. Prompt Improvement Tier]
-        Refiner[Prompt refinement]:::prompt
-        Templates[Workflow prompt templates]:::prompt
-        Approval[Preview, edit, approve, regenerate]:::prompt
-    end
-
-    subgraph T5[5. Orchestration Tier]
-        Single[Single run]:::orchestration
-        PlanExecute[Plan then execute]:::orchestration
-        Critic[Critic pass]:::orchestration
-        Consensus[Consensus mode]:::orchestration
-    end
-
-    subgraph T6[6. Routing And Safety Tier]
-        Registry[Model registry]:::routing
-        Scoring[Capability and cost scoring]:::routing
-        Cooldowns[Provider/model cooldowns]:::routing
-        FailureParser[Failure classifier]:::routing
-    end
-
-    subgraph T7[7. Execution Adapter Tier]
-        LaunchSpec[Launch spec builder]:::execution
-        PTY[PTY launcher]:::execution
-        Native[JSON stream launcher]:::execution
-        OneShot[One-shot runner]:::execution
-    end
-
-    subgraph T8[8. Upstream AI Tool Tier]
-        Claude[Claude Code CLI]:::upstream
-        OpenCode[OpenCode CLI]:::upstream
-        Future[Future adapters]:::upstream
-    end
-
-    subgraph T9[9. Local State Tier]
-        Config[.aimux/config.yaml]:::state
-        Runs[.aimux/runs]:::state
-        Sessions[.aimux/sessions]:::state
-        Cache[.aimux/cache]:::state
-        ProjectContext[.aimux/contexts]:::state
-    end
-
-    User --> T1 --> T2 --> T3 --> T4 --> T5 --> T6 --> T7 --> T8
-    T9 -. config .-> T1
-    T9 -. repository memory .-> T3
-    T9 -. templates and refinement settings .-> T4
-    T9 -. model cache and cooldowns .-> T6
-    T9 -. transcripts and telemetry .-> T7
-
-    classDef user fill:#0f172a,stroke:#38bdf8,color:#ffffff,stroke-width:2px;
-    classDef interface fill:#e0f2fe,stroke:#0284c7,color:#0f172a;
-    classDef workflow fill:#ede9fe,stroke:#7c3aed,color:#111827;
-    classDef rag fill:#dcfce7,stroke:#16a34a,color:#052e16,stroke-width:2px;
-    classDef prompt fill:#fef3c7,stroke:#d97706,color:#422006,stroke-width:3px;
-    classDef orchestration fill:#fce7f3,stroke:#db2777,color:#500724;
-    classDef routing fill:#fee2e2,stroke:#dc2626,color:#450a0a;
-    classDef execution fill:#e0e7ff,stroke:#4f46e5,color:#1e1b4b;
-    classDef upstream fill:#f3f4f6,stroke:#374151,color:#111827;
-    classDef state fill:#ecfccb,stroke:#65a30d,color:#1a2e05;
+    classDef title fill:#ffffff,stroke:#111827,color:#111827,stroke-width:2px;
+    classDef actor fill:#0f172a,stroke:#38bdf8,color:#ffffff,stroke-width:2px;
+    classDef blue fill:#2563eb,stroke:#111827,color:#ffffff;
+    classDef violet fill:#7c3aed,stroke:#111827,color:#ffffff;
+    classDef green fill:#16a34a,stroke:#111827,color:#ffffff;
+    classDef amber fill:#d97706,stroke:#111827,color:#ffffff,stroke-width:2px;
+    classDef pink fill:#db2777,stroke:#111827,color:#ffffff;
+    classDef red fill:#dc2626,stroke:#111827,color:#ffffff;
+    classDef indigo fill:#4f46e5,stroke:#111827,color:#ffffff;
+    classDef gray fill:#374151,stroke:#111827,color:#ffffff;
+    classDef lime fill:#65a30d,stroke:#111827,color:#ffffff;
+    style Boundary fill:#ffffff,stroke:#111827,stroke-width:2px;
+    style L1 fill:#dbeafe,stroke:#111827,stroke-width:1px;
+    style L2 fill:#ede9fe,stroke:#111827,stroke-width:1px;
+    style L3 fill:#dcfce7,stroke:#111827,stroke-width:1px;
+    style L4 fill:#fef3c7,stroke:#111827,stroke-width:2px;
+    style L5 fill:#fce7f3,stroke:#111827,stroke-width:1px;
+    style L6 fill:#fee2e2,stroke:#111827,stroke-width:1px;
+    style L7 fill:#e0e7ff,stroke:#111827,stroke-width:1px;
+    style L8 fill:#f3f4f6,stroke:#111827,stroke-width:1px;
+    style L9 fill:#ecfccb,stroke:#111827,stroke-width:1px;
 ```
 
 See [`docs/architecture.md`](docs/architecture.md) for the layer-by-layer architecture, module map, data flow, and extension points.
