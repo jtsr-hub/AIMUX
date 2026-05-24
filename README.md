@@ -184,66 +184,89 @@ AIMUX is layered so routing, failure handling, execution, and local state stay s
 
 ```mermaid
 flowchart TB
-    subgraph Interface[Interface Layer]
-        CLI[CLI entrypoint]
-        TUI[Textual TUI]
-        Commands[Slash commands]
+    User([Developer]):::user
+
+    subgraph T1[1. Interface Tier]
+        CLI[CLI entrypoint]:::interface
+        TUI[Textual TUI]:::interface
+        Slash[Slash commands]:::interface
     end
 
-    subgraph Orchestration[Orchestration Layer]
-        Single[Single run]
-        PlanExecute[Plan then execute]
-        Critic[Critic pass]
-        Consensus[Consensus mode]
+    subgraph T2[2. Workflow Understanding Tier]
+        Classifier[Workflow classifier]:::workflow
+        Intent[Task type, risk, complexity]:::workflow
     end
 
-    subgraph Workflow[Workflow Intelligence]
-        Classifier[Rule-based workflow classifier]
-        Refiner[Prompt refinement]
-        Context[Git and repository context]
-        Templates[Prompt templates]
+    subgraph T3[3. Local Context Retrieval Tier]
+        Git[Git status and diff context]:::rag
+        Repo[Repository metadata]:::rag
+        Memory[Per-project context.md]:::rag
+        History[Recent session memory]:::rag
     end
 
-    subgraph Routing[Routing and Safety]
-        Registry[Model registry]
-        Scoring[Capability and cost scoring]
-        Cooldowns[Cooldown manager]
-        FailureParser[Failure classifier]
+    subgraph T4[4. Prompt Improvement Tier]
+        Refiner[Prompt refinement]:::prompt
+        Templates[Workflow prompt templates]:::prompt
+        Approval[Preview, edit, approve, regenerate]:::prompt
     end
 
-    subgraph Execution[Execution Layer]
-        LaunchSpec[Launch spec builder]
-        PTY[PTY launcher]
-        Native[JSON stream launcher]
-        OneShot[One-shot runner]
+    subgraph T5[5. Orchestration Tier]
+        Single[Single run]:::orchestration
+        PlanExecute[Plan then execute]:::orchestration
+        Critic[Critic pass]:::orchestration
+        Consensus[Consensus mode]:::orchestration
     end
 
-    subgraph Upstream[Upstream Tools]
-        Claude[Claude Code CLI]
-        OpenCode[OpenCode CLI]
-        Future[Future adapters]
+    subgraph T6[6. Routing And Safety Tier]
+        Registry[Model registry]:::routing
+        Scoring[Capability and cost scoring]:::routing
+        Cooldowns[Provider/model cooldowns]:::routing
+        FailureParser[Failure classifier]:::routing
     end
 
-    subgraph State[Local State]
-        Config[.aimux/config.yaml]
-        Runs[.aimux/runs]
-        Sessions[.aimux/sessions]
-        Cache[.aimux/cache]
-        ProjectContext[.aimux/contexts]
+    subgraph T7[7. Execution Adapter Tier]
+        LaunchSpec[Launch spec builder]:::execution
+        PTY[PTY launcher]:::execution
+        Native[JSON stream launcher]:::execution
+        OneShot[One-shot runner]:::execution
     end
 
-    Interface --> Orchestration
-    Orchestration --> Workflow
-    Workflow --> Routing
-    Routing --> Execution
-    Execution --> Upstream
-    State -.-> Interface
-    State -.-> Workflow
-    State -.-> Routing
-    State -.-> Execution
+    subgraph T8[8. Upstream AI Tool Tier]
+        Claude[Claude Code CLI]:::upstream
+        OpenCode[OpenCode CLI]:::upstream
+        Future[Future adapters]:::upstream
+    end
+
+    subgraph T9[9. Local State Tier]
+        Config[.aimux/config.yaml]:::state
+        Runs[.aimux/runs]:::state
+        Sessions[.aimux/sessions]:::state
+        Cache[.aimux/cache]:::state
+        ProjectContext[.aimux/contexts]:::state
+    end
+
+    User --> T1 --> T2 --> T3 --> T4 --> T5 --> T6 --> T7 --> T8
+    T9 -. config .-> T1
+    T9 -. repository memory .-> T3
+    T9 -. templates and refinement settings .-> T4
+    T9 -. model cache and cooldowns .-> T6
+    T9 -. transcripts and telemetry .-> T7
+
+    classDef user fill:#0f172a,stroke:#38bdf8,color:#ffffff,stroke-width:2px;
+    classDef interface fill:#e0f2fe,stroke:#0284c7,color:#0f172a;
+    classDef workflow fill:#ede9fe,stroke:#7c3aed,color:#111827;
+    classDef rag fill:#dcfce7,stroke:#16a34a,color:#052e16,stroke-width:2px;
+    classDef prompt fill:#fef3c7,stroke:#d97706,color:#422006,stroke-width:3px;
+    classDef orchestration fill:#fce7f3,stroke:#db2777,color:#500724;
+    classDef routing fill:#fee2e2,stroke:#dc2626,color:#450a0a;
+    classDef execution fill:#e0e7ff,stroke:#4f46e5,color:#1e1b4b;
+    classDef upstream fill:#f3f4f6,stroke:#374151,color:#111827;
+    classDef state fill:#ecfccb,stroke:#65a30d,color:#1a2e05;
 ```
 
 See [`docs/architecture.md`](docs/architecture.md) for the layer-by-layer architecture, module map, data flow, and extension points.
+
+The context retrieval tier is RAG-like, but local and file-based: AIMUX retrieves git state, repository metadata, project memory, and previous session summaries, then injects that context into the improved prompt. It does not currently run a vector database, embedding index, or semantic search service.
 
 ## What It Saves
 

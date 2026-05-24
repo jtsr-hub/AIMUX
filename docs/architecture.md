@@ -2,69 +2,109 @@
 
 AIMUX is a local AI routing and orchestration layer for developer workflows. It does not proxy model APIs. It launches existing authenticated tools such as Claude Code and OpenCode, then records the routing decision, prompts, attempts, cooldowns, and transcripts locally.
 
-## Layered View
+## N-Tier Architecture
+
+The main system is organized as a vertical n-tier pipeline. Prompt improvement is intentionally separated from workflow classification and model routing because it is one of AIMUX's core responsibilities: vague user input is converted into a clearer, safer execution prompt before orchestration and routing happen.
+
+AIMUX also includes a lightweight local RAG-style layer. It retrieves repository context, git state, project memory, and recent session summaries, then injects that context into prompts. This is repository-augmented generation, but it is not a vector database, embedding index, or semantic search service yet.
 
 ```mermaid
 flowchart TB
-    subgraph Interface[Interface Layer]
-        CLI[aimux CLI]
-        TUI[Textual TUI]
-        Slash[Slash command dispatcher]
+    User([Developer]):::user
+
+    subgraph T1[1. Interface Tier]
+        CLI[aimux CLI]:::interface
+        TUI[Textual TUI]:::interface
+        Slash[Slash command dispatcher]:::interface
     end
 
-    subgraph Orchestration[Orchestration Layer]
-        Single[Single execution]
-        PlanThenExecute[Plan then execute]
-        Critic[Critic mode]
-        Consensus[Consensus mode]
-        Auto[Auto recommender]
+    subgraph T2[2. Workflow Understanding Tier]
+        Classifier[Workflow classifier]:::workflow
+        Intent[Task type, complexity, risk]:::workflow
     end
 
-    subgraph Workflow[Workflow Intelligence Layer]
-        Classifier[Workflow classifier]
-        Refiner[Prompt refiner]
-        Context[Project context builder]
-        Templates[Prompt templates]
+    subgraph T3[3. Local Context Retrieval Tier]
+        Git[Git status and diff context]:::rag
+        Repo[Repository metadata]:::rag
+        ProjectMemory[Per-project context.md]:::rag
+        SessionMemory[Recent session summaries]:::rag
     end
 
-    subgraph Routing[Routing and Safety Layer]
-        Registry[Model registry]
-        Scoring[Capability scoring]
-        Cooldowns[Cooldown manager]
-        Failures[Failure classifier]
+    subgraph T4[4. Prompt Improvement Tier]
+        Refiner[Prompt refiner]:::prompt
+        Templates[Prompt templates]:::prompt
+        Approval[Preview, edit, approve, regenerate]:::prompt
+        Language[Preserve or normalize output language]:::prompt
     end
 
-    subgraph Execution[Execution Layer]
-        Spec[Launch spec builder]
-        PTY[PTY launcher]
-        Native[Native JSON stream launcher]
-        OneShot[One-shot runner]
+    subgraph T5[5. Orchestration Tier]
+        Single[Single execution]:::orchestration
+        PlanThenExecute[Plan then execute]:::orchestration
+        Critic[Critic mode]:::orchestration
+        Consensus[Consensus mode]:::orchestration
+        Auto[Auto recommender]:::orchestration
     end
 
-    subgraph Tools[Tool Adapter Layer]
-        Claude[Claude Code]
-        OpenCode[OpenCode]
-        Future[Future adapters]
+    subgraph T6[6. Routing And Safety Tier]
+        Registry[Model registry]:::routing
+        Scoring[Capability scoring]:::routing
+        Cooldowns[Cooldown manager]:::routing
+        Failures[Failure classifier]:::routing
     end
 
-    subgraph State[Local State Layer]
-        Config[.aimux/config.yaml]
-        Runs[.aimux/runs]
-        Sessions[.aimux/sessions]
-        Cache[.aimux/cache]
-        Contexts[.aimux/contexts]
+    subgraph T7[7. Execution Adapter Tier]
+        Spec[Launch spec builder]:::execution
+        PTY[PTY launcher]:::execution
+        Native[Native JSON stream launcher]:::execution
+        OneShot[One-shot runner]:::execution
     end
 
-    Interface --> Orchestration
-    Orchestration --> Workflow
-    Workflow --> Routing
-    Routing --> Execution
-    Execution --> Tools
-    State -.-> Interface
-    State -.-> Workflow
-    State -.-> Routing
-    State -.-> Execution
+    subgraph T8[8. Upstream AI Tool Tier]
+        Claude[Claude Code]:::upstream
+        OpenCode[OpenCode]:::upstream
+        Future[Future adapters]:::upstream
+    end
+
+    subgraph T9[9. Local State Tier]
+        Config[.aimux/config.yaml]:::state
+        Runs[.aimux/runs]:::state
+        Sessions[.aimux/sessions]:::state
+        Cache[.aimux/cache]:::state
+        Contexts[.aimux/contexts]:::state
+    end
+
+    User --> T1 --> T2 --> T3 --> T4 --> T5 --> T6 --> T7 --> T8
+    T9 -. local config .-> T1
+    T9 -. repository memory .-> T3
+    T9 -. prompt templates and refinement settings .-> T4
+    T9 -. model cache and cooldowns .-> T6
+    T9 -. transcripts and run metadata .-> T7
+
+    classDef user fill:#0f172a,stroke:#38bdf8,color:#ffffff,stroke-width:2px;
+    classDef interface fill:#e0f2fe,stroke:#0284c7,color:#0f172a;
+    classDef workflow fill:#ede9fe,stroke:#7c3aed,color:#111827;
+    classDef rag fill:#dcfce7,stroke:#16a34a,color:#052e16,stroke-width:2px;
+    classDef prompt fill:#fef3c7,stroke:#d97706,color:#422006,stroke-width:3px;
+    classDef orchestration fill:#fce7f3,stroke:#db2777,color:#500724;
+    classDef routing fill:#fee2e2,stroke:#dc2626,color:#450a0a;
+    classDef execution fill:#e0e7ff,stroke:#4f46e5,color:#1e1b4b;
+    classDef upstream fill:#f3f4f6,stroke:#374151,color:#111827;
+    classDef state fill:#ecfccb,stroke:#65a30d,color:#1a2e05;
 ```
+
+## Tier Responsibilities
+
+| Tier | Responsibility | Examples |
+|---|---|---|
+| Interface | Accept user input and expose CLI/TUI controls. | `aimux`, Textual UI, slash commands. |
+| Workflow understanding | Classify the task and infer risk/complexity. | `review`, `debug`, `implement`, task complexity, safety hints. |
+| Local context retrieval | Retrieve local project facts for repository-augmented prompts. | Git status, repo metadata, context.md, recent sessions. |
+| Prompt improvement | Improve vague prompts before routing and execution. | LLM refiner, local fallback refiner, prompt templates, approval/edit flow. |
+| Orchestration | Decide whether the task is single-step or multi-step. | `single`, `critic`, `consensus`, `plan-then-execute`. |
+| Routing and safety | Pick the model/tool and react safely to failures. | Capability scoring, cost scoring, cooldowns, failure parsing. |
+| Execution adapter | Build commands and stream output from upstream tools. | PTY launcher, JSON stream renderer, one-shot runner. |
+| Upstream AI tools | Do the actual model-backed work. | Claude Code, OpenCode, future adapters. |
+| Local state | Store user config, context, run logs, and telemetry. | `.aimux/config.yaml`, `.aimux/runs`, `.aimux/sessions`. |
 
 ## Request Lifecycle
 
