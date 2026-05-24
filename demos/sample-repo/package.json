@@ -1,0 +1,9 @@
+{
+  "name": "aimux-demo-sample-repo",
+  "version": "0.0.1",
+  "description": "Static sample repo used by AIMUX demos.",
+  "main": "index.js",
+  "scripts": {
+    "test": "node -e 'require(\"./index.js\")'"
+  }
+}

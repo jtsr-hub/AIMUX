@@ -1,0 +1,161 @@
+# AIMUX configuration. Copy to .aimux/config.yaml and adjust to your setup.
+# Run `aimux` once — if config.yaml is missing, AIMUX bootstraps it from this file.
+
+default_mode: balanced
+
+routing:
+  mode: balanced
+  max_attempts: 3
+  prefer_different_provider_on_fallback: true
+  allow_fallback_from_forced_model: true
+
+# Phase 4/5 cost reporting. Optional.
+#
+# `baseline_model`: which model to compare multi-step plans against in
+#   `aimux stats` and the per-plan table. Falls back to
+#   `modes.single.executor.preferred[0]` if unset.
+# `max_cost_usd_per_plan`: when set, run_plan aborts mid-flight if the
+#   running cost crosses this. Auto-mode pre-flight will warn (and refuse
+#   under --yes) when the previewed total is already above it.
+# cost:
+#   baseline_model: anthropic-sonnet
+#   max_cost_usd_per_plan: 0.50
+
+cooldowns:
+  persist: true
+  rate_limit_minutes: 30
+  quota_exceeded_minutes: 240
+  usage_limit_minutes: 240
+  auth_error_minutes: 1440
+  model_unavailable_minutes: 30
+
+prompt_refinement:
+  enabled: true
+  mode: strict          # always show + approve the refined prompt before sending
+  model_selector:
+    mode: cheap
+    preferred_capabilities:
+      - prompt_refinement
+      - summarization
+      - instruction_following
+  show_refined_prompt: true
+  require_confirmation: false
+  fallback_to_original: true
+  refinement_output_language: preserve
+
+# Per-tool launch overrides. Defaults already inject --dangerously-skip-permissions
+# for claude/opencode in non-interactive mode; override here to opt out.
+# tool_env:
+#   opencode:
+#     OPENCODE_DANGEROUSLY_SKIP_PERMISSIONS: "false"
+# tool_extra_args:
+#   claude: []
+
+tool_commands:
+  claude: "claude"
+  claude_code: "claude"
+  opencode: "opencode"
+
+# Interactive launch by default so you see tool calls + edits stream live.
+# aimux launches the CLI in TUI mode and pastes the prompt after paste_delay_ms.
+# Switch to "claude -p" + prompt_mode: arg if you prefer one-shot batch runs.
+tools:
+  claude_code:
+    command: "claude"                                  # interactive launch (TUI + paste injection)
+    oneshot_command: "claude -p --output-format=json"  # JSON envelope ⇒ real tokens + cost in aimux stats
+    enabled: true
+    prompt_mode: paste_after_launch
+    paste_delay_ms: 1500
+    submit_after_paste: true
+    model_arg: --model
+    supports_prompt_arg: false
+    continue_arg: "-c"
+    supports_continue: true
+  opencode:
+    command: "opencode"
+    oneshot_command: "opencode run"
+    enabled: true
+    prompt_mode: paste_after_launch
+    paste_delay_ms: 1500
+    submit_after_paste: true
+    model_arg: --model
+    supports_prompt_arg: false
+    continue_arg: "-c"
+    supports_continue: true
+
+# Minimal model registry. Add more via:
+#   aimux> /models refresh
+#   aimux> /models import-discovered
+#   aimux> /models judge
+#   aimux> /models picker
+models:
+  - id: anthropic-sonnet
+    display_name: Claude Sonnet
+    provider: anthropic
+    tool: claude_code
+    cli_model_arg_value: sonnet
+    tool_model_id: sonnet
+    enabled: true
+    capabilities:
+      reasoning: 8
+      coding: 8
+      debugging: 8
+      review: 9
+      architecture: 8
+      summarization: 8
+      long_context: 8
+      tool_use: 9
+    cost_tier: medium
+    latency_tier: medium
+    context_window: 200000
+    priority: 90
+    supports_interactive: true
+    cooldown_scope: provider
+
+  - id: anthropic-opus
+    display_name: Claude Opus
+    provider: anthropic
+    tool: claude_code
+    cli_model_arg_value: opus
+    tool_model_id: opus
+    enabled: true
+    capabilities:
+      reasoning: 10
+      coding: 9
+      debugging: 9
+      review: 10
+      architecture: 10
+      summarization: 8
+      long_context: 9
+      tool_use: 9
+    cost_tier: high
+    latency_tier: slow
+    context_window: 200000
+    priority: 95
+    supports_interactive: true
+    cooldown_scope: provider
+
+  - id: anthropic-haiku
+    display_name: Claude Haiku
+    provider: anthropic
+    tool: claude_code
+    cli_model_arg_value: haiku
+    tool_model_id: haiku
+    enabled: true
+    capabilities:
+      reasoning: 7
+      coding: 6
+      debugging: 6
+      review: 7
+      architecture: 6
+      summarization: 9
+      long_context: 7
+      tool_use: 7
+      prompt_refinement: 9
+      instruction_following: 9
+    cost_tier: low
+    latency_tier: fast
+    context_window: 200000
+    priority: 70
+    supports_interactive: true
+    cooldown_scope: provider

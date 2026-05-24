@@ -1,0 +1,11 @@
+# AIMUX CLI compatibility matrix.
+# Format: <tool>=<version_pin>
+# `<version_pin>` is a glob: `2.1.*` matches `2.1.144` but not `2.2.0`.
+# Used by tests/integration/test_cli_compat.py and by `aimux doctor` to warn
+# (non-blocking) when a local upstream CLI is outside the tested band.
+#
+# When you bump a pin here, document the upstream change that motivated it
+# in CHANGELOG.md so a future debug session can correlate parser breaks to
+# CLI versions.
+claude=2.1.*
+opencode=1.14.*

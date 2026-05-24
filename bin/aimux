@@ -1,0 +1,13 @@
+#!/usr/bin/env sh
+# AIMUX dev shim. After `pip install .` the global `aimux` command exists
+# via the [project.scripts] entry in pyproject.toml — this file is only for
+# running from a clone without installation.
+TARGET=$(readlink -f -- "$0" 2>/dev/null) || TARGET=$(python3 -c 'import os,sys;print(os.path.realpath(sys.argv[1]))' "$0")
+BIN_DIR=$(CDPATH= cd -- "$(dirname -- "$TARGET")" && pwd)
+REPO_DIR=$(CDPATH= cd -- "$BIN_DIR/.." && pwd)
+if [ -x "$REPO_DIR/.venv/bin/python3" ]; then
+    PY="$REPO_DIR/.venv/bin/python3"
+else
+    PY=python3
+fi
+PYTHONPATH="$REPO_DIR${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m aimux "$@"

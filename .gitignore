@@ -1,0 +1,52 @@
+# ─── Personal / sensitive aimux state (NEVER commit) ───
+.aimux/config.yaml
+.aimux/runs/
+.aimux/cache/
+.aimux/sessions/
+.aimux/contexts/
+.aimux/session.jsonl
+
+# Defensive: anything that looks like credentials, anywhere in the tree
+*auth*.json
+*credentials*
+*credential*.json
+*token*.json
+*secret*
+*.pem
+*.key
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+
+# Virtualenvs
+.venv/
+venv/
+env/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE / tooling
+.idea/
+.vscode/
+.claude/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# AIMUX refactor scaffolding
+tests/snapshots/
+STATUS-FASE-*.md

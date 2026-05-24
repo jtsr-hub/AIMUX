@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aimux"
+version = "0.1.0a0"
+description = "Terminal-native AI multiplexer for developer workflows: routes tasks across Claude Code, OpenCode, and friends with per-project context, capability-based model selection, and approval-driven prompt refinement."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "jtsr-hub" }]
+keywords = ["ai", "cli", "claude", "opencode", "router", "developer-tools", "terminal", "agent"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "PyYAML>=6.0.1",
+    "rich>=13.7.0",
+    "textual>=0.50.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/jtsr-hub/AIMUX"
+Repository = "https://github.com/jtsr-hub/AIMUX"
+Issues = "https://github.com/jtsr-hub/AIMUX/issues"
+Changelog = "https://github.com/jtsr-hub/AIMUX/blob/main/CHANGELOG.md"
+
+[project.scripts]
+aimux = "aimux.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["aimux*"]
