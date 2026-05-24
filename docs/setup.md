@@ -59,7 +59,27 @@ opencode providers
 
 Use OpenCode's provider flow for OpenAI, DeepSeek, Anthropic, Ollama-backed setups, or other providers supported by your local OpenCode installation.
 
-## 3. Verify Environment
+## 3. Run The Setup Wizard
+
+Run the setup wizard directly:
+
+```bash
+aimux setup
+```
+
+Or start AIMUX and open the same wizard from the interactive prompt:
+
+```bash
+aimux
+```
+
+```text
+/setup
+```
+
+The wizard helps with auth status, model discovery, model selection, routing preferences, and diagnostics. It writes only local AIMUX configuration and state under `.aimux/`.
+
+## 4. Verify Environment
 
 ```bash
 aimux doctor
@@ -73,7 +93,7 @@ For recent execution failures:
 aimux doctor --recent-failures
 ```
 
-## 4. Understand Local Files
+## 5. Understand Local Files
 
 Committed template files:
 
@@ -95,7 +115,7 @@ Local user files, ignored by git:
 
 Do not commit local `.aimux/config.yaml`, run transcripts, session logs, provider caches, or context files unless you have reviewed them carefully.
 
-## 5. Discover Models
+## 6. Discover Models
 
 Start AIMUX:
 
@@ -119,7 +139,7 @@ Recommended flow:
 3. Use `/models picker` to enable, disable, and prioritize models.
 4. Use `/models doctor` to verify CLI model IDs and configuration.
 
-## 6. Configure Routing
+## 7. Configure Routing
 
 Routing strategies:
 
@@ -142,7 +162,7 @@ Orchestration modes:
 
 Use `cheap` for summaries and low-risk tasks, `balanced` for everyday work, and `strong` for architecture, debugging, risky edits, or complex refactors.
 
-## 7. Run A Dry Run
+## 8. Run A Dry Run
 
 Before launching real model work:
 
@@ -158,7 +178,7 @@ Check:
 - Prompt handoff mode
 - Run folder path
 
-## 8. Run A Real Task
+## 9. Run A Real Task
 
 ```bash
 aimux "summarize this repository"
@@ -176,7 +196,7 @@ Useful files:
 - `prompt.md`
 - `transcript.log`
 
-## 9. Privacy Checklist Before Publishing Your Fork
+## 10. Privacy Checklist Before Publishing Your Fork
 
 Before pushing your own repository, verify:
 

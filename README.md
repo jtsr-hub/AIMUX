@@ -92,17 +92,7 @@ aimux doctor                         # environment and config checks
 
 AIMUX uses your existing upstream CLI logins. You authenticate Claude Code, OpenCode, OpenAI, DeepSeek, or other providers in those tools; AIMUX only launches them and reads their normal command output.
 
-### 1. Install AIMUX
-
-```bash
-git clone https://github.com/jtsr-hub/AIMUX.git
-cd AIMUX
-./install.sh
-```
-
-The installer creates a Python virtual environment, installs runtime dependencies, and links `aimux` onto your PATH when possible.
-
-### 2. Authenticate Upstream Tools
+### 1. Authenticate Upstream Tools
 
 Use whichever tools/providers you already rely on:
 
@@ -114,9 +104,29 @@ opencode providers             # shows configured OpenCode providers
 
 AIMUX does not read OAuth files, token files, API keys, or `.env` files. Your Claude/OpenAI OAuth and DeepSeek token remain managed by Claude Code/OpenCode or your shell environment.
 
+### 2. Run The Setup Wizard
+
+Run the standalone setup wizard:
+
+```bash
+aimux setup
+```
+
+Or start the interactive TUI and open the same wizard with `/setup`:
+
+```bash
+aimux
+```
+
+```text
+/setup
+```
+
+The wizard walks through auth status, model discovery, model selection, routing preferences, and diagnostics.
+
 ### 3. Bootstrap Local Configuration
 
-Run AIMUX once:
+Verify the environment:
 
 ```bash
 aimux doctor
