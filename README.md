@@ -4,8 +4,6 @@
 
 # AIMUX
 
-![AIMUX splash banner](docs/images/aimux-splash-banner.svg)
-
 **Multi-Model AI Orchestrator for Developer Workflows**
 
 AIMUX is a terminal-native multi-model AI orchestrator that classifies coding tasks, selects the cheapest viable model, launches the right CLI, tracks cost, and fails over across providers when rate limits or tool failures happen.
@@ -24,7 +22,7 @@ AIMUX is a terminal-native multi-model AI orchestrator that classifies coding ta
 
 > **Status: Alpha.** AIMUX is usable for experimentation, but routing, workflow classification, and upstream CLI output parsing are still under active development. Expect rough edges and check run metadata before trusting automation.
 
-![AIMUX demo](docs/images/comparison.gif)
+![AIMUX splash banner](docs/images/aimux-splash-banner.svg)
 
 ## Table of Contents
 
