@@ -193,113 +193,37 @@ Useful interactive commands:
 AIMUX is layered so routing, failure handling, execution, and local state stay separable.
 
 ```mermaid
-flowchart TB
-    Title[AIMUX Layered Architecture]:::title
+flowchart TD
     Developer([Developer]):::actor
 
-    subgraph Boundary[AIMUX local orchestration boundary]
-        direction TB
+    L1["<b>1 · Interface</b><br/>CLI · Textual TUI · Slash commands"]:::blue
+    L2["<b>2 · Workflow Understanding</b><br/>Classifier · task type, risk, complexity"]:::violet
+    L3["<b>3 · Local Context Retrieval</b><br/>Git status &amp; diff · repo metadata · project memory · recent sessions"]:::green
+    L4["<b>4 · Prompt Improvement</b><br/>Refiner · workflow templates · preview, edit, approve"]:::amber
+    L5["<b>5 · Orchestration</b><br/>Single · plan-then-execute · critic · consensus"]:::pink
+    L6["<b>6 · Routing &amp; Safety</b><br/>Model registry · capability/cost scoring · cooldowns · failure classifier"]:::red
+    L7["<b>7 · Execution Adapter</b><br/>Launch spec · PTY launcher · JSON stream launcher · one-shot runner"]:::indigo
+    L8["<b>8 · Upstream AI Tool</b><br/>Claude Code CLI · OpenCode CLI · future adapters"]:::gray
 
-        subgraph L1[Interface Tier]
-            direction LR
-            CLI[CLI entrypoint]:::blue
-            TUI[Textual TUI]:::blue
-            Slash[Slash commands]:::blue
-        end
+    State[("<b>Local State</b> (.aimux/)<br/>config.yaml · runs · sessions · cache · contexts")]:::lime
 
-        subgraph L2[Workflow Understanding Tier]
-            direction LR
-            Classifier[Workflow classifier]:::violet
-            Intent[Task type, risk, complexity]:::violet
-        end
+    Developer --> L1 --> L2 --> L3 --> L4 --> L5 --> L6 --> L7 --> L8
 
-        subgraph L3[Local Context Retrieval Tier]
-            direction LR
-            Git[Git status and diff]:::green
-            Repo[Repository metadata]:::green
-            Memory[Project memory]:::green
-            History[Recent sessions]:::green
-        end
+    State -. config .-> L1
+    State -. repository memory .-> L3
+    State -. cache &amp; cooldowns .-> L6
+    State -. transcripts &amp; telemetry .-> L7
 
-        subgraph L4[Prompt Improvement Tier]
-            direction LR
-            Refiner[Prompt refinement]:::amber
-            Templates[Workflow templates]:::amber
-            Approval[Preview, edit, approve]:::amber
-        end
-
-        subgraph L5[Orchestration Tier]
-            direction LR
-            Single[Single run]:::pink
-            PlanExecute[Plan then execute]:::pink
-            Critic[Critic pass]:::pink
-            Consensus[Consensus]:::pink
-        end
-
-        subgraph L6[Routing And Safety Tier]
-            direction LR
-            Registry[Model registry]:::red
-            Scoring[Capability and cost scoring]:::red
-            Cooldowns[Cooldowns]:::red
-            FailureParser[Failure classifier]:::red
-        end
-
-        subgraph L7[Execution Adapter Tier]
-            direction LR
-            LaunchSpec[Launch spec builder]:::indigo
-            PTY[PTY launcher]:::indigo
-            Native[JSON stream launcher]:::indigo
-            OneShot[One-shot runner]:::indigo
-        end
-
-        subgraph L8[Upstream AI Tool Tier]
-            direction LR
-            Claude[Claude Code CLI]:::gray
-            OpenCode[OpenCode CLI]:::gray
-            Future[Future adapters]:::gray
-        end
-
-        subgraph L9[Local State Tier]
-            direction LR
-            Config[.aimux/config.yaml]:::lime
-            Runs[.aimux/runs]:::lime
-            Sessions[.aimux/sessions]:::lime
-            Cache[.aimux/cache]:::lime
-            ProjectContext[.aimux/contexts]:::lime
-        end
-    end
-
-    Title --> Developer --> CLI
-    CLI --> Classifier --> Git --> Refiner --> Single --> Registry --> LaunchSpec --> Claude
-    TUI --> Intent --> Repo --> Templates --> PlanExecute --> Scoring --> PTY --> OpenCode
-    Slash --> Memory --> Approval --> Critic --> Cooldowns --> Native --> Future
-    History --> Consensus --> FailureParser --> OneShot
-    Config -. config .-> CLI
-    ProjectContext -. repository memory .-> Git
-    Sessions -. transcripts and telemetry .-> LaunchSpec
-    Cache -. model cache and cooldowns .-> Registry
-
-    classDef title fill:#ffffff,stroke:#111827,color:#111827,stroke-width:2px;
     classDef actor fill:#0f172a,stroke:#38bdf8,color:#ffffff,stroke-width:2px;
-    classDef blue fill:#2563eb,stroke:#111827,color:#ffffff;
-    classDef violet fill:#7c3aed,stroke:#111827,color:#ffffff;
-    classDef green fill:#16a34a,stroke:#111827,color:#ffffff;
+    classDef blue fill:#2563eb,stroke:#111827,color:#ffffff,stroke-width:1px;
+    classDef violet fill:#7c3aed,stroke:#111827,color:#ffffff,stroke-width:1px;
+    classDef green fill:#16a34a,stroke:#111827,color:#ffffff,stroke-width:1px;
     classDef amber fill:#d97706,stroke:#111827,color:#ffffff,stroke-width:2px;
-    classDef pink fill:#db2777,stroke:#111827,color:#ffffff;
-    classDef red fill:#dc2626,stroke:#111827,color:#ffffff;
-    classDef indigo fill:#4f46e5,stroke:#111827,color:#ffffff;
-    classDef gray fill:#374151,stroke:#111827,color:#ffffff;
-    classDef lime fill:#65a30d,stroke:#111827,color:#ffffff;
-    style Boundary fill:#ffffff,stroke:#111827,stroke-width:2px;
-    style L1 fill:#dbeafe,stroke:#111827,stroke-width:1px;
-    style L2 fill:#ede9fe,stroke:#111827,stroke-width:1px;
-    style L3 fill:#dcfce7,stroke:#111827,stroke-width:1px;
-    style L4 fill:#fef3c7,stroke:#111827,stroke-width:2px;
-    style L5 fill:#fce7f3,stroke:#111827,stroke-width:1px;
-    style L6 fill:#fee2e2,stroke:#111827,stroke-width:1px;
-    style L7 fill:#e0e7ff,stroke:#111827,stroke-width:1px;
-    style L8 fill:#f3f4f6,stroke:#111827,stroke-width:1px;
-    style L9 fill:#ecfccb,stroke:#111827,stroke-width:1px;
+    classDef pink fill:#db2777,stroke:#111827,color:#ffffff,stroke-width:1px;
+    classDef red fill:#dc2626,stroke:#111827,color:#ffffff,stroke-width:1px;
+    classDef indigo fill:#4f46e5,stroke:#111827,color:#ffffff,stroke-width:1px;
+    classDef gray fill:#374151,stroke:#111827,color:#ffffff,stroke-width:1px;
+    classDef lime fill:#65a30d,stroke:#111827,color:#ffffff,stroke-width:2px;
 ```
 
 See [`docs/architecture.md`](docs/architecture.md) for the layer-by-layer architecture, module map, data flow, and extension points.
