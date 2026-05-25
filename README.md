@@ -4,6 +4,8 @@
 
 # AIMUX
 
+**AI** **Mu**ltiple**x**er
+
 **Multi-Model AI Orchestrator for Developer Workflows**
 
 AIMUX is a terminal-native multi-model AI orchestrator that classifies coding tasks, selects the cheapest viable model, launches the right CLI, tracks cost, and fails over across providers when rate limits or tool failures happen.
